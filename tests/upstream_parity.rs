@@ -140,8 +140,7 @@ fn fixture_table_has_all_upstream_rows() {
     );
 }
 
-/// Every row must reach the same pass or fail verdict as upstream,
-/// and failed rows must contain all upstream error strings.
+/// Each row must match upstream's verdict and exact list of errors, in order.
 #[test]
 fn matches_upstream_linter_fixtures() {
     let options = LintOptions::default();
@@ -158,12 +157,11 @@ fn matches_upstream_linter_fixtures() {
             ));
             continue;
         }
-        if !expected_errors.is_empty() {
-            for expected in *expected_errors {
-                if !result.errors.iter().any(|e| e == *expected) {
-                    failures.push(format!("{message:?}: missing upstream error {expected:?}"));
-                }
-            }
+        if result.errors.as_slice() != *expected_errors {
+            failures.push(format!(
+                "{message:?}: upstream errors {expected_errors:?}, cocox {:?}",
+                result.errors
+            ));
         }
     }
 
